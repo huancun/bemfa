@@ -323,4 +323,10 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         return await self.async_step_init(user_input)
 
     def _get_service(self) -> BemfaService:
-        return self.hass.data[DOMAIN].get(self._entry_id)["service"]
+        domain_data = self.hass.data.get(DOMAIN)
+        if domain_data is None:
+            raise Exception("Integration data not ready")
+        entry = domain_data.get(self._entry_id)
+        if entry is None:
+            raise Exception("Config entry not found in hass.data")
+        return entry["service"]
